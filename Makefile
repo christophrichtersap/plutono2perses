@@ -29,7 +29,7 @@ build-importer:
 start:
 	docker run -d -p $(GRAFANA_PORT):3000 --name=$(CONTAINER_NAME) $(IMAGE_NAME)
 
-transform: .env build-importer
+transform: .env
 	@./bin/dashboard-importer \
 		-input $(INPUT_FILE) \
 		-output $(OUTPUT_FILE) \
