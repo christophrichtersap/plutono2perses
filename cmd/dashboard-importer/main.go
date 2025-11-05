@@ -16,9 +16,27 @@ func main() {
 		log.Fatal(err)
 	}
 
-	// Create and run importer
+	// Create and run importer based on mode
 	imp := importer.New(cfg)
-	if err := imp.ImportDashboard(); err != nil {
-		log.Fatal(err)
+
+	switch cfg.Mode {
+	case "import":
+		if err := imp.ImportDashboard(); err != nil {
+			log.Fatal(err)
+		}
+	case "fetch":
+		if err := imp.FetchDashboard(); err != nil {
+			log.Fatal(err)
+		}
+	case "extract":
+		if err := imp.ExtractDashboard(); err != nil {
+			log.Fatal(err)
+		}
+	case "cycle":
+		if err := imp.CycleDashboard(); err != nil {
+			log.Fatal(err)
+		}
+	default:
+		log.Fatalf("Unknown mode: %s", cfg.Mode)
 	}
 }

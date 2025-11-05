@@ -1,64 +1,81 @@
 
-# Plutono to Perses Dashboard Transformation
+# Dashboard UI Export Tool
 
-Transform Plutono dashboards to Perses format using Grafana as an intermediate step.
+A Go-based tool that extracts dashboard JSON exactly like the JavaScript `dashboard-ui-export.js` script, using headless browser automation to match the UI export behavior.
+
+## Features
+
+- **Single Binary**: Replaces the original JavaScript + shell script setup with one Go binary
+- **Exact UI Export**: Uses browser automation to extract dashboards exactly as they appear in Grafana's "Export as code" feature
+- **Full Cycle**: Imports dashboard → Grafana processes it → Extract via UI → Get final JSON
+- **Identical Output**: Produces the same JSON formatting as JavaScript `JSON.stringify(dashboard, null, 2)`
 
 ## Requirements
 
 - Go 1.21+
 - Docker
-- curl
+- Chrome/Chromium (for headless browser automation)
 
-## Usage
+## Quick Start
 
 ```bash
-# Build the importer
-make build-importer
-
-# Start Grafana
+# 1. Start Grafana container
 make start
 
-# Transform dashboard
+# 2. Transform dashboard (import → UI extract)
 make transform INPUT_FILE=input.json OUTPUT_FILE=output.json
 
-# Clean up
-make clean
+# 3. Stop Grafana when done
+make stop
 ```
 
-## Makefile Variables
+## Available Commands
 
-All CLI flags are supported as Makefile variables:
+| Command | Description |
+|---------|-------------|
+| `make start` | Start Grafana container with anonymous access |
+| `make stop` | Stop and remove Grafana container |
+| `make transform` | Import dashboard and extract via UI (main functionality) |
 
-| Variable        | Description          | Default     |
-|-----------------|----------------------|-------------|
-| `INPUT_FILE`    | Input dashboard file | required    |
-| `OUTPUT_FILE`   | Output file          | required    |
-| `DASHBOARD_NAME`| Override name        | -           |
-| `GRAFANA_HOST`  | Grafana host         | localhost   |
-| `IMPORTER_PORT` | Grafana port         | 13000       |
-| `GRAFANA_USER`  | Username             | admin       |
-| `GRAFANA_PASS`  | Password             | admin       |
-| `GRAFANA_PORT`  | Docker port mapping  | 13000       |
-| `CONTAINER_NAME`| Container name       | grafana-helper |
+## Configuration Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `INPUT_FILE` | Input dashboard JSON file | **required** |
+| `OUTPUT_FILE` | Output file path | **required** |
+| `GRAFANA_HOST` | Grafana hostname | `localhost` |
+| `IMPORTER_PORT` | Grafana port | `13000` |
+| `GRAFANA_USER` | Grafana username | `admin` |
+| `GRAFANA_PASS` | Grafana password | `admin` |
 
 ## Examples
 
 ```bash
-# Basic transformation
+# Basic usage
+make start
 make transform INPUT_FILE=dashboard.json OUTPUT_FILE=result.json
+make stop
 
-# Transform with custom name and credentials
-make transform \
-  INPUT_FILE=dashboard.json \
-  OUTPUT_FILE=result.json \
-  DASHBOARD_NAME="Production Metrics" \
-  GRAFANA_USER=myuser \
-  GRAFANA_PASS=mypass
-
-# Transform with custom Grafana host
+# Custom Grafana instance
 make transform \
   INPUT_FILE=source.json \
   OUTPUT_FILE=target.json \
-  GRAFANA_HOST=grafana.company.com \
+  GRAFANA_HOST=my-grafana.local \
   IMPORTER_PORT=3000
+
+# Different credentials
+make transform \
+  INPUT_FILE=input.json \
+  OUTPUT_FILE=output.json \
+  GRAFANA_USER=myuser \
+  GRAFANA_PASS=mypass
 ```
+
+## How It Works
+
+1. **Import**: Uploads the dashboard JSON to Grafana via API
+2. **Process**: Grafana processes and renders the dashboard 
+3. **Extract**: Uses headless Chrome to navigate to dashboard and click "Export as code"
+4. **Capture**: Extracts the final JSON from Monaco editor (exactly like the UI)
+
+This ensures the output matches exactly what you'd get from manually exporting via Grafana's UI.
