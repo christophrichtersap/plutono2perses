@@ -1,7 +1,7 @@
 
 CONTAINER_NAME ?= grafana-helper
 GRAFANA_PORT ?= 13000
-IMAGE_NAME ?= grafana/grafana:latest
+IMAGE_NAME ?= grafana/grafana:12.2.1
 
 # Dashboard importer configuration variables
 INPUT_FILE ?= 
